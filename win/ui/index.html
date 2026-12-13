@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARASH VPN</title>
+<style>
+:root{
+  --bg:#050b1a; --bg2:#0a1630; --card:rgba(255,255,255,.055); --line:rgba(255,255,255,.1);
+  --text:#eaf6ff; --mut:#8aa3bd; --tq:#2ee6d0; --gold:#ffc857; --bad:#ff6b7a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Segoe UI","Vazirmatn",Tahoma,sans-serif;color:var(--text);background:radial-gradient(120% 80% at 50% -10%,#10285a 0%,var(--bg2) 38%,var(--bg) 100%);
+  overflow-x:hidden;user-select:none}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:18px 16px 28px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(46,230,208,.6))}
+.brand b{font-size:21px;letter-spacing:2px;font-weight:800;background:linear-gradient(90deg,var(--tq),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:11px;color:var(--mut);letter-spacing:0;font-weight:400}
+.quit{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:6px 10px;font-size:12px;cursor:pointer;display:none}
+.hero{display:flex;flex-direction:column;align-items:center;padding:22px 0 8px}
+.orb{position:relative;width:176px;height:176px;display:grid;place-items:center}
+.orb .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--tq);opacity:0}
+.orb.on .ring{animation:pulse 2.6s ease-out infinite}
+.orb.on .ring:nth-child(2){animation-delay:.85s}
+.orb.on .ring:nth-child(3){animation-delay:1.7s}
+@keyframes pulse{0%{transform:scale(.8);opacity:.75}100%{transform:scale(1.55);opacity:0}}
+.btn{position:relative;width:148px;height:148px;border-radius:50%;border:0;cursor:pointer;color:#041018;font-weight:800;font-size:18px;
+  background:radial-gradient(circle at 35% 28%,#8ffbee,var(--tq) 55%,#12a897);box-shadow:0 0 0 6px rgba(46,230,208,.12),0 0 46px rgba(46,230,208,.45),inset 0 -8px 18px rgba(0,0,0,.18);
+  transition:transform .15s,box-shadow .3s,background .3s;display:grid;place-items:center}
+.btn:active{transform:scale(.96)}
+.btn svg{width:46px;height:46px}
+.btn.busy{background:radial-gradient(circle at 35% 28%,#ffe7a8,var(--gold) 55%,#c98d10);box-shadow:0 0 0 6px rgba(255,200,87,.14),0 0 46px rgba(255,200,87,.45)}
+.btn.live{background:radial-gradient(circle at 35% 28%,#ffb4bd,var(--bad) 55%,#c63a4a);box-shadow:0 0 0 6px rgba(255,107,122,.14),0 0 46px rgba(255,107,122,.4);color:#1b0408}
+.btn:disabled{filter:grayscale(.6);cursor:not-allowed}
+.stat{margin-top:16px;font-size:17px;font-weight:700;text-align:center;min-height:26px}
+.sub{color:var(--mut);font-size:13px;text-align:center;margin-top:4px;min-height:18px;max-width:340px;line-height:1.6}
+.err{color:var(--bad)}
+.steps{display:none;margin:14px auto 0;width:100%;max-width:330px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.steps.show{display:block}
+.steps .tm{display:flex;justify-content:space-between;color:var(--gold);font-weight:700;margin-bottom:8px;font-size:14px}
+.st{display:flex;align-items:center;gap:10px;padding:5px 0;color:var(--mut);font-size:14px}
+.st i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px}
+.st.act{color:var(--text)}
+.st.act i{border-color:var(--gold);border-top-color:transparent;animation:spin .9s linear infinite}
+.st.done{color:var(--tq)}
+.st.done i{background:var(--tq);border-color:var(--tq);color:#041018}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+.sec h2{font-size:15px;color:var(--mut);font-weight:600}
+.probe{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:7px 12px;font-size:12.5px;cursor:pointer}
+.probe:disabled{opacity:.5;cursor:not-allowed}
+.pxrow{display:flex;gap:8px}.pxrow .probe{flex:1;padding:10px 8px}
+.list{display:flex;flex-direction:column;gap:9px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 13px;cursor:pointer;
+  backdrop-filter:blur(8px);transition:border-color .2s,box-shadow .2s,transform .1s}
+.row:active{transform:scale(.99)}
+.row.sel{border-color:var(--tq);box-shadow:0 0 0 1px var(--tq),0 0 22px rgba(46,230,208,.25)}
+.row.locked{cursor:not-allowed;opacity:.65}
+.flag{width:44px;height:30px;border-radius:6px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.4);display:grid;place-items:center;background:#0d2146}
+.flag svg{width:100%;height:100%;display:block}
+.nm{flex:1;font-weight:700;font-size:15px}
+.nm small{display:block;color:var(--mut);font-weight:400;font-size:11.5px;margin-top:1px}
+.pg{min-width:84px;text-align:left;direction:ltr}
+.pg b{font-size:13px;display:block;text-align:left}
+.bar{height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--tq),var(--gold))}
+.bad{color:var(--bad)}
+.note{color:var(--gold);font-size:12.5px;text-align:center;margin-top:10px;min-height:18px}
+footer{margin-top:22px;text-align:center;color:var(--mut);font-size:11px;line-height:1.8}
+/* poster */
+#poster{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;text-align:center;padding:28px;
+  background:radial-gradient(90% 70% at 50% 18%,#143a7a 0%,#0a1a42 45%,#040a18 100%)}
+#poster.show{display:flex;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+#poster canvas{position:absolute;inset:0;width:100%;height:100%}
+.pbox{position:relative;max-width:420px;width:100%}
+.pbow{width:120px;height:120px;margin:0 auto 4px;filter:drop-shadow(0 0 18px rgba(255,200,87,.7))}
+.ptitle{font-size:44px;font-weight:900;letter-spacing:5px;background:linear-gradient(90deg,var(--tq),#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr}
+.pline{font-size:21px;line-height:1.9;font-weight:700;margin-top:10px}
+.pline em{font-style:normal;color:var(--gold)}
+.pcard{margin:26px auto 0;display:inline-flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:12px 18px;backdrop-filter:blur(10px)}
+.pcard .flag{width:56px;height:38px}
+.pcard div{text-align:right}
+.pcard b{display:block;font-size:17px}
+.pcard span{color:var(--mut);font-size:13px}
+.pact{display:flex;gap:10px;justify-content:center;margin-top:26px}
+.pact button{border-radius:14px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.pact .primary{background:linear-gradient(90deg,var(--tq),#7bf3e4);color:#041018;border:0}
+.pact .stop{background:rgba(255,107,122,.16);border-color:rgba(255,107,122,.5);color:#ffd2d8}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#2ee6d0"/><stop offset="1" stop-color="#ffc857"/></linearGradient></defs>
+        <path d="M18 8 Q50 32 18 56" fill="none" stroke="url(#g1)" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="18" y1="8" x2="18" y2="56" stroke="#9fb6d0" stroke-width="1.6"/>
+        <line x1="6" y1="32" x2="58" y2="32" stroke="#ffc857" stroke-width="3" stroke-linecap="round"/>
+        <path d="M58 32 l-9 -6 v12z" fill="#ffc857"/></svg>
+      <div><b>ARASH VPN</b><small>به اینترنت بین‌الملل وصل شو</small></div>
+    </div>
+    <button class="quit" id="quit">خروج</button>
+  </header>
+
+  <section class="hero">
+    <div class="orb" id="orb"><span class="ring"></span><span class="ring"></span><span class="ring"></span>
+      <button class="btn" id="main" aria-label="اتصال">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>
+      </button>
+    </div>
+    <div class="stat" id="stat">آماده اتصال</div>
+    <div class="sub" id="sub">یک کشور انتخاب کن و دکمه را بزن</div>
+    <div class="steps" id="steps"><div class="tm"><span>در حال اتصال…</span><span id="tm">۰ ثانیه</span></div><div id="stl"></div></div>
+  </section>
+
+  <div class="sec"><h2>پراکسی سیستم: <span id="pxs">—</span></h2></div>
+  <div class="pxrow"><button class="probe" id="pxset">تنظیم پراکسی سیستم</button><button class="probe" id="pxclr">پاک کردن پراکسی سیستم</button></div>
+  <div class="sec"><h2>کشور خروجی</h2><button class="probe" id="probe">تست پینگ همه کشورها</button></div>
+  <div class="list" id="list"></div>
+  <div class="note" id="note"></div>
+  <footer>روی هسته‌ی Aether ساخته شده (AGPL-3.0)<br>هر کشور باید به همان گره‌ی کلودفلر برسد که خط تو به آن می‌رسد؛ کشوری که جواب نداد را کنار بگذار.</footer>
+</div>
+
+<div id="poster">
+  <canvas id="pc"></canvas>
+  <div class="pbox">
+    <svg class="pbow" viewBox="0 0 64 64"><defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#2ee6d0"/><stop offset="1" stop-color="#ffc857"/></linearGradient></defs>
+      <path d="M18 8 Q50 32 18 56" fill="none" stroke="url(#g2)" stroke-width="3.6" stroke-linecap="round"/>
+      <line x1="18" y1="8" x2="18" y2="56" stroke="#cfe0f2" stroke-width="1.2"/>
+      <line x1="4" y1="32" x2="60" y2="32" stroke="#ffc857" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M60 32 l-10 -6.5 v13z" fill="#ffc857"/></svg>
+    <div class="ptitle">ARASH VPN</div>
+    <div class="pline">به <em>اینترنت بین‌الملل</em><br>با بهترین سرعت وصل شو</div>
+    <div class="pcard"><div class="flag" id="pflag"></div><div><b id="pname"></b><span id="pinfo"></span></div></div>
+    <div class="pact"><button class="primary" id="pok">ادامه</button><button class="stop" id="pstop">قطع اتصال</button></div>
+  </div>
+</div>
+
+<script>
+const TOKEN="__TOKEN__";
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const FLAGS={
+ DE:'<rect width="30" height="6.7" fill="#000"/><rect y="6.7" width="30" height="6.7" fill="#d00"/><rect y="13.3" width="30" height="6.7" fill="#ffce00"/>',
+ FR:'<rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/>',
+ NL:'<rect width="30" height="6.7" fill="#ae1c28"/><rect y="6.7" width="30" height="6.7" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#21468b"/>',
+ SE:'<rect width="30" height="20" fill="#006aa7"/><rect x="9" width="4" height="20" fill="#fecc00"/><rect y="8" width="30" height="4" fill="#fecc00"/>',
+ FI:'<rect width="30" height="20" fill="#fff"/><rect x="8" width="4.5" height="20" fill="#003580"/><rect y="7.75" width="30" height="4.5" fill="#003580"/>',
+ GB:'<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6.5"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.6"/>',
+};
+const flag=c=>FLAGS[c]?`<svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice">${FLAGS[c]}</svg>`
+  :`<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#16305f"/><circle cx="15" cy="10" r="6" fill="none" stroke="#2ee6d0" stroke-width="1.4"/><path d="M9 10h12M15 4c3 3 3 9 0 12M15 4c-3 3-3 9 0 12" fill="none" stroke="#2ee6d0" stroke-width="1"/></svg>`;
+const BEST_SVG='<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#16305f"/><path d="M17 3 9 11h5l-1 6 8-8h-5z" fill="#ffc857"/></svg>';
+
+let S=null, sel="AUTO", shown=false, posterClosed=false;
+try{sel=localStorage.getItem("arash_sel")||"AUTO"}catch(e){}
+
+async function api(p,post){
+  const r=await fetch(p+(p.includes("?")?"&":"?")+"t="+TOKEN,{method:post?"POST":"GET",headers:{"X-Token":TOKEN}});
+  return r.json();
+}
+function pingBar(ms){const w=Math.max(8,Math.min(100,100-(ms-40)/4));return`<div class="bar"><span style="width:${w}%"></span></div>`}
+function pingCell(c){
+  if(S.probing&&!(c in S.results))return'<div class="pg"><b style="color:var(--gold)">…</b></div>';
+  if(!(c in S.results))return'<div class="pg"><b style="color:var(--mut)">—</b></div>';
+  const ms=S.results[c];
+  return ms>0?`<div class="pg"><b>${ms} ms</b>${pingBar(ms)}</div>`:'<div class="pg"><b class="bad">ناموفق</b></div>';
+}
+function renderList(){
+  const locked=S.status==="connecting"||S.status==="connected"||S.probing;
+  let h=`<div class="row ${sel==="AUTO"?"sel":""} ${locked?"locked":""}" data-c="AUTO"><div class="flag">${BEST_SVG}</div>
+    <div class="nm">بهترین پینگ<small>خودکار؛ همه را تست می‌کند و سریع‌ترین را وصل می‌کند</small></div>${S.best?`<div class="pg"><b>${S.best}</b></div>`:""}</div>`;
+  for(const c of S.countries){
+    h+=`<div class="row ${sel===c.code?"sel":""} ${locked?"locked":""}" data-c="${c.code}"><div class="flag">${flag(c.code)}</div>
+      <div class="nm">${c.name}<small>${c.code}</small></div>${pingCell(c.code)}</div>`;
+  }
+  const el=$("#list"); if(el._h!==h){el.innerHTML=h;el._h=h}
+}
+function renderSteps(){
+  const on=S.status==="connecting";
+  $("#steps").classList.toggle("show",on);
+  if(!on)return;
+  $("#tm").textContent=fa(S.elapsed)+" ثانیه";
+  $("#stl").innerHTML=S.steps.slice(0,4).map((t,i)=>{
+    const cls=i<S.step?"done":i===S.step?"act":"";
+    return`<div class="st ${cls}"><i>${i<S.step?"✓":""}</i>${t}</div>`}).join("");
+}
+function nameOf(c){const x=S.countries.find(k=>k.code===c);return x?x.name:c}
+function fmt(s){const m=Math.floor(s/60),r=s%60;return fa(String(m).padStart(2,"0"))+":"+fa(String(r).padStart(2,"0"))}
+function render(){
+  const b=$("#main"),orb=$("#orb");
+  b.className="btn"+(S.status==="connecting"?" busy":S.status==="connected"?" live":"");
+  orb.classList.toggle("on",S.status==="connected"||S.status==="connecting");
+  b.disabled=S.probing;
+  let st="آماده اتصال",sb="یک کشور انتخاب کن و دکمه را بزن";
+  if(S.status==="connecting"){st="در حال اتصال…";sb=S.auto&&!S.code?"در حال پیدا کردن بهترین کشور":"خروجی "+nameOf(S.code);if(S.note)sb=S.note}
+  else if(S.status==="connected"){st="وصل شدی ✓";sb=nameOf(S.code)+" · "+fa(S.ping)+" ms · "+fmt(S.uptime)}
+  else if(S.status==="error"){st="وصل نشد";sb=S.error}
+  else if(S.probing){st="در حال تست پینگ…";sb=S.note}
+  $("#stat").textContent=st;$("#sub").textContent=sb;$("#sub").className="sub"+(S.status==="error"?" err":"");
+  $("#probe").disabled=S.probing||S.status==="connecting"||S.status==="connected";
+  $("#probe").textContent=S.probing?"در حال تست…":"تست پینگ همه کشورها";
+  $("#note").textContent=S.probing?S.note:"";
+  $("#pxs").textContent=S.proxy?"فعال":"غیرفعال";$("#pxs").style.color=S.proxy?"var(--tq)":"var(--mut)";
+  $("#pxset").disabled=!S.core||S.status!=="connected"||S.proxy;
+  renderSteps();renderList();
+  const p=$("#poster");
+  if(S.status==="connected"){
+    if(!shown&&!posterClosed){shown=true;$("#pflag").innerHTML=flag(S.code);$("#pname").textContent=nameOf(S.code);p.classList.add("show");startPoster()}
+    $("#pinfo").textContent="پینگ "+fa(S.ping)+" · مدت اتصال "+fmt(S.uptime);
+  }else{shown=false;posterClosed=false;p.classList.remove("show");stopPoster()}
+}
+async function tick(){try{S=await api("/api/state");render()}catch(e){}}
+setInterval(tick,600);tick();
+
+$("#main").onclick=async()=>{
+  if(!S)return;
+  if(S.status==="connecting"||S.status==="connected")await api("/api/disconnect",1);
+  else await api("/api/connect?code="+encodeURIComponent(sel),1);
+  tick();
+};
+$("#list").onclick=e=>{
+  const r=e.target.closest(".row");if(!r||!S||r.classList.contains("locked"))return;
+  sel=r.dataset.c;try{localStorage.setItem("arash_sel",sel)}catch(e){}renderList();
+};
+$("#pxset").onclick=async()=>{await api("/api/proxy/set",1);tick()};
+$("#pxclr").onclick=async()=>{await api("/api/proxy/clear",1);tick()};
+$("#probe").onclick=async()=>{await api("/api/probe",1);tick()};
+$("#pok").onclick=()=>{posterClosed=true;$("#poster").classList.remove("show");stopPoster()};
+$("#pstop").onclick=async()=>{await api("/api/disconnect",1);tick()};
+$("#quit").onclick=async()=>{try{await api("/api/quit",1)}catch(e){};document.body.innerHTML='<p style="padding:40px;text-align:center;color:#8aa3bd">ARASH VPN بسته شد. می‌توانی این صفحه را ببندی.</p>'};
+if(location.search.includes("browser"))$("#quit").style.display="block";
+
+/* starry background */
+(function(){
+  const c=$("#stars"),x=c.getContext("2d");let w,h,st=[];
+  function rs(){w=c.width=innerWidth;h=c.height=innerHeight;st=Array.from({length:Math.round(w*h/9000)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.2,p:Math.random()*6.3}))}
+  rs();addEventListener("resize",rs);
+  (function f(t){x.clearRect(0,0,w,h);for(const s of st){x.globalAlpha=.35+.65*Math.abs(Math.sin(t/1400+s.p));x.fillStyle=s.r>1.1?"#ffe9b0":"#cfe8ff";x.beginPath();x.arc(s.x,s.y,s.r,0,6.3);x.fill()}requestAnimationFrame(f)})(0);
+})();
+/* poster: arrows flying across */
+let pAnim=null;
+function startPoster(){
+  const c=$("#pc"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const A=Array.from({length:14},()=>({y:Math.random()*c.height,x:-Math.random()*c.width,v:3+Math.random()*5,l:30+Math.random()*60}));
+  (function f(){x.clearRect(0,0,c.width,c.height);
+    for(const a of A){const g=x.createLinearGradient(a.x-a.l,0,a.x,0);g.addColorStop(0,"rgba(46,230,208,0)");g.addColorStop(1,"rgba(255,200,87,.85)");
+      x.strokeStyle=g;x.lineWidth=2;x.beginPath();x.moveTo(a.x-a.l,a.y);x.lineTo(a.x,a.y);x.stroke();
+      a.x+=a.v;if(a.x-a.l>c.width){a.x=-20;a.y=Math.random()*c.height}}
+    pAnim=requestAnimationFrame(f)})();
+}
+function stopPoster(){if(pAnim){cancelAnimationFrame(pAnim);pAnim=null}}
+</script>
+</body>
+</html>
